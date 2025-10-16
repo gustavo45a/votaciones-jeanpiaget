@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASYNC - Sistema de Voto Digital Cerrado (SVIC)</title>
+    <!-- Carga de Tailwind CSS para un diseño moderno y seguro -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        .card {
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15), 0 0 10px -5px rgba(0, 0, 0, 0.08);
+        }
+        .monospace-text {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+        }
+        .async-glow {
+            text-shadow: 0 0 5px rgba(37, 99, 235, 0.5); /* blue-600 */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Contenedor Principal de la Aplicación -->
+    <div id="app-container" class="w-full max-w-4xl bg-white p-8 rounded-xl card transition-all duration-300">
+        <header class="text-center mb-8">
+            
+            <!-- LOGO Y TÍTULO MEJORADOS -->
+            <div class="flex flex-col items-center justify-center">
+                <!-- Placeholder para el personaje subido -->
+                <img src="https://placehold.co/100x100/2563EB/ffffff?text=ASYNC+FIGURA" 
+                     alt="Logotipo de ASYNC - Figura del Personaje" 
+                     class="w-28 h-28 mb-4 rounded-full shadow-xl border-4 border-blue-400 object-cover transform hover:scale-105 transition duration-300" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/100x100/AAAAAA/FFFFFF?text=ASYNC+LOGO+FALLBACK';"
+                >
+                <h1 class="text-5xl font-black text-blue-700 async-glow">ASYNC</h1>
+                <h2 class="text-3xl font-extrabold text-gray-500 mt-1">SVIC</h2>
+            </div>
+            
+            <p class="text-lg text-gray-600 mt-4">Sistema de Voto por Internet Cerrado (Prueba de Ejecución)</p>
+            <div id="user-info" class="mt-4 p-2 bg-blue-50 border border-blue-200 rounded-lg text-sm">
+                <!-- El ID de usuario se cargará aquí (simulando la Identidad Digital Única) -->
+                <p class="font-semibold text-gray-700">ID Digital (Simulación): <span id="user-id-display" class="monospace-text text-xs text-blue-600">Cargando...</span></p>
+                <p class="text-xs text-gray-500">Este ID garantiza que solo puede votar una vez (Inmutabilidad del Votante).</p>
+            </div>
+        </header>
+
+        <!-- Área de Votación / Mensaje de Voto Registrado -->
+        <div id="voting-area" class="text-center">
+            <h2 id="voting-title" class="text-2xl font-bold mb-6 text-gray-800">Emita su Voto</h2>
+
+            <!-- Botones de Voto -->
+            <div id="vote-buttons" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- ASYNC Button -->
+                <button data-party="ASYNC" class="vote-button bg-blue-600 hover:bg-blue-700 text-white font-black py-5 px-6 rounded-xl transition duration-200 transform hover:scale-[1.02] shadow-xl hover:shadow-2xl">
+                    <span class="text-3xl mr-2">✅</span> Votar por **ASYNC**
+                </button>
+
+                <!-- Mock Opponent Button -->
+                <button data-party="OPOSITOR" class="vote-button bg-red-500 hover:bg-red-600 text-white font-black py-5 px-6 rounded-xl transition duration-200 transform hover:scale-[1.02] shadow-xl hover:shadow-2xl">
+                    <span class="text-3xl mr-2">❌</span> Votar por **ESTRUCTURA**
+                </button>
+            </div>
+
+            <!-- Mensaje de Voto Registrado (Oculto por defecto) -->
+            <div id="voted-message" class="hidden mt-8 p-6 bg-green-50 border-2 border-green-300 text-green-800 rounded-xl">
+                <p class="text-xl font-bold">¡Su Voto ha sido Registrado con éxito!</p>
+                <p class="mt-2">El sistema garantiza la inmutabilidad de su elección.</p>
+                <p class="mt-4 text-sm font-semibold">ID de Transacción (Prueba de Auditoría): <span id="transaction-id-display" class="monospace-text text-sm text-green-700 break-words"></span></p>
+            </div>
+        </div>
+
+        <hr class="my-10 border-gray-200">
+
+        <!-- Área de Resultados y Auditoría -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Resultados en Tiempo Real (Simulación de Auditoría) -->
+            <div id="results-area">
+                <h2 class="text-xl font-bold mb-4 text-gray-800 text-center">Resultados Consolidados</h2>
+                <div id="results-dashboard" class="space-y-4">
+                    <p id="loading-results" class="text-center text-gray-500">Cargando resultados...</p>
+                </div>
+            </div>
+
+            <!-- Registro de Auditoría (Simulación Blockchain Ledger) -->
+            <div id="audit-trail-area">
+                <h2 class="text-xl font-bold mb-4 text-gray-800 text-center">Registro de Auditoría (Últimas Transacciones)</h2>
+                <div class="bg-gray-100 p-4 rounded-lg h-64 overflow-y-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
+                        <thead class="bg-gray-200 sticky top-0">
+                            <tr>
+                                <th class="px-2 py-1 font-semibold text-gray-600">Hora</th>
+                                <th class="px-2 py-1 font-semibold text-gray-600">ID de Transacción (Hash)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-trail-list" class="divide-y divide-gray-200">
+                            <!-- Lista de transacciones -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Área de mensajes de error -->
+        <div id="error-message" class="mt-6 hidden p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg"></div>
+
+    </div>
+
+    <!-- Carga de Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, addDoc, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // --- VARIABLES GLOBALES PROPORCIONADAS POR EL ENTORNO (Canvas) ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // --- PLANTILLA DE CONFIGURACIÓN MANUAL DE FIREBASE ---
+        // IMPORTANTE: Si estás ejecutando este código en GitHub Pages o Netlify, 
+        // DEBES reemplazar los valores "PLANTILLA_..." con la configuración de tu propio proyecto Firebase.
+        const MANUAL_FIREBASE_CONFIG = {
+            apiKey: "PLANTILLA_TU_API_KEY", 
+            authDomain: "PLANTILLA_TU_PROJECT_ID.firebaseapp.com",
+            projectId: "PLANTILLA_TU_PROJECT_ID", 
+            storageBucket: "PLANTILLA_TU_PROJECT_ID.appspot.com",
+            messagingSenderId: "PLANTILLA_TU_SENDER_ID",
+            appId: "PLANTILLA_TU_APP_ID"
+        };
+        
+        let firebaseConfig;
+        
+        // Cargar la configuración: Priorizar la inyectada por el entorno (Canvas)
+        if (typeof __firebase_config !== 'undefined' && Object.keys(JSON.parse(__firebase_config)).length > 0) {
+            firebaseConfig = JSON.parse(__firebase_config);
+        } else {
+            // Usar la configuración manual (para GitHub Pages / Netlify)
+            console.warn("ADVERTENCIA: Usando configuración manual. Rellena los campos PLANTILLA_...");
+            firebaseConfig = MANUAL_FIREBASE_CONFIG;
+        }
+
+
+        // --- REFERENCIAS DOM ---
+        const userIdDisplay = document.getElementById('user-id-display');
+        const voteButtonsDiv = document.getElementById('vote-buttons');
+        const votedMessage = document.getElementById('voted-message');
+        const transactionIdDisplay = document.getElementById('transaction-id-display');
+        const resultsDashboard = document.getElementById('results-dashboard');
+        const errorMessageDiv = document.getElementById('error-message');
+        const loadingResults = document.getElementById('loading-results');
+        const auditTrailList = document.getElementById('audit-trail-list');
+
+        // --- ESTADO DE LA APLICACIÓN ---
+        let db, auth;
+        let currentUserId = null;
+        let userHasVoted = false;
+        
+        // COLECCIONES (SIMULACIÓN BLOCKCHAIN)
+        // 1. votes_ledger: Simula el libro mayor (cadena de bloques) donde cada voto es una transacción con ID único.
+        const COLLECTION_PATH_LEDGER = `artifacts/${appId}/public/data/votes_ledger`;
+        // 2. voters: Simula el registro de identidad para garantizar 1 voto por usuario (Inmutabilidad).
+        const COLLECTION_PATH_VOTERS = `artifacts/${appId}/public/data/voters`; 
+        
+        const PARTIES = ['ASYNC', 'OPOSITOR']; // Opositor (mock)
+        const dateFormatter = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        // Función para mostrar errores
+        function displayError(message) {
+            errorMessageDiv.textContent = `Error: ${message}`;
+            errorMessageDiv.classList.remove('hidden');
+        }
+
+        // --- 1. INICIALIZACIÓN DE FIREBASE Y AUTENTICACIÓN ---
+        async function initializeAppAndAuth() {
+            try {
+                // Validación para la configuración manual.
+                if (firebaseConfig.projectId.startsWith("PLANTILLA")) {
+                    displayError("ERROR CRÍTICO: La configuración de Firebase no está completa. Edita el archivo index.html y rellena la variable MANUAL_FIREBASE_CONFIG con los datos de tu proyecto.");
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // Autenticación: Usamos el token personalizado si está disponible, sino anónimo.
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUserId = auth.currentUser.uid;
+                userIdDisplay.textContent = currentUserId;
+
+                // Después de la autenticación, cargamos el estado
+                await checkUserVoteStatus();
+                setupRealtimeResults();
+                setupAuditTrail(); // NUEVO: Configurar el registro de auditoría
+                setupVotingListeners();
+
+            } catch (error) {
+                console.error("Error durante la inicialización o autenticación:", error);
+                displayError("Fallo al inicializar el sistema de voto. Verifique la configuración de Firebase y las reglas de seguridad.");
+            }
+        }
+
+        // --- 2. VERIFICAR SI EL USUARIO YA VOTÓ (Colección de Votantes) ---
+        async function checkUserVoteStatus() {
+            if (!currentUserId) return;
+            try {
+                // Buscamos el documento en la colección de votantes con el ID del usuario
+                const voterDocRef = doc(db, COLLECTION_PATH_VOTERS, currentUserId);
+                const docSnap = await getDoc(voterDocRef);
+
+                if (docSnap.exists()) {
+                    userHasVoted = true;
+                    showVotedState(docSnap.data().party, docSnap.data().transactionId);
+                } else {
+                    userHasVoted = false;
+                    showVotingState();
+                }
+            } catch (error) {
+                console.error("Error al verificar el estado del voto:", error);
+                displayError("No se pudo verificar su estado de votación. Intente recargar.");
+            }
+        }
+
+        // --- 3. MANEJAR LA VOTACIÓN (Doble Escritura - Ledger + Votante) ---
+        function setupVotingListeners() {
+            if (voteButtonsDiv) {
+                voteButtonsDiv.querySelectorAll('.vote-button').forEach(button => {
+                    button.addEventListener('click', () => submitVote(button.dataset.party));
+                });
+            }
+        }
+
+        async function submitVote(party) {
+            if (userHasVoted || !currentUserId) {
+                displayError("Ya ha votado o su ID digital no está cargado.");
+                return;
+            }
+
+            try {
+                // Paso 1: Registrar el Voto en el Libro Mayor (Ledger/Blockchain)
+                // Usamos addDoc para que Firestore genere un ID único (simulando el hash de transacción)
+                const ledgerRef = collection(db, COLLECTION_PATH_LEDGER);
+                const newVoteRef = await addDoc(ledgerRef, {
+                    party: party,
+                    // No incluimos el currentUserId para simular el anonimato del votante
+                    timestamp: serverTimestamp()
+                });
+
+                const transactionId = newVoteRef.id;
+
+                // Paso 2: Marcar al Usuario como Votante (Control de Identidad Única)
+                const voterDocRef = doc(db, COLLECTION_PATH_VOTERS, currentUserId);
+                await setDoc(voterDocRef, {
+                    party: party,
+                    transactionId: transactionId,
+                    voteTime: serverTimestamp()
+                });
+
+                userHasVoted = true;
+                showVotedState(party, transactionId);
+                
+            } catch (error) {
+                console.error("Error al registrar el voto:", error);
+                displayError("Fallo al registrar el voto. Intente de nuevo.");
+            }
+        }
+
+        // --- 4. ACTUALIZAR INTERFAZ ---
+        function showVotedState(partyName, transactionId) {
+            document.getElementById('voting-title').textContent = "Voto Registrado";
+            voteButtonsDiv.classList.add('hidden');
+            votedMessage.classList.remove('hidden');
+            votedMessage.querySelector('p:first-child').textContent = `¡Su Voto por ${partyName} ha sido Registrado con éxito!`;
+            transactionIdDisplay.textContent = transactionId;
+        }
+
+        function showVotingState() {
+            document.getElementById('voting-title').textContent = "Emita su Voto";
+            voteButtonsDiv.classList.remove('hidden');
+            votedMessage.classList.add('hidden');
+            transactionIdDisplay.textContent = '';
+        }
+
+        // --- 5. RESULTADOS CONSOLIDADOS (Simulación de Auditoría) ---
+        function setupRealtimeResults() {
+            const ledgerQuery = collection(db, COLLECTION_PATH_LEDGER);
+            
+            // onSnapshot lee el libro mayor (ledger) para los resultados
+            onSnapshot(ledgerQuery, (snapshot) => {
+                loadingResults.classList.add('hidden');
+                
+                const partyCounts = PARTIES.reduce((acc, party) => {
+                    acc[party] = 0;
+                    return acc;
+                }, {});
+                
+                let totalVotes = 0;
+                
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const party = data.party;
+                    if (PARTIES.includes(party)) {
+                        partyCounts[party]++;
+                    }
+                    totalVotes++;
+                });
+
+                renderResults(partyCounts, totalVotes);
+            }, (error) => {
+                console.error("Error al obtener resultados en tiempo real:", error);
+                displayError("Fallo al cargar el dashboard de resultados.");
+            });
+        }
+
+        function renderResults(counts, total) {
+            if (total === 0) {
+                resultsDashboard.innerHTML = '<p class="text-center text-gray-500">Aún no hay votos registrados.</p>';
+                return;
+            }
+
+            resultsDashboard.innerHTML = '';
+            
+            PARTIES.forEach(party => {
+                const count = counts[party] || 0;
+                const percentage = total > 0 ? ((count / total) * 100).toFixed(1) : 0;
+                const color = party === 'ASYNC' ? 'bg-blue-600' : 'bg-red-500';
+
+                const resultHtml = `
+                    <div class="p-4 rounded-lg bg-gray-50 border border-gray-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-lg font-semibold text-gray-800">${party}</span>
+                            <span class="text-xl font-bold ${party === 'ASYNC' ? 'text-blue-600' : 'text-red-500'}">${count} votos (${percentage}%)</span>
+                        </div>
+                        <div class="w-full bg-gray-300 rounded-full h-2.5">
+                            <div class="h-2.5 rounded-full ${color} transition-all duration-500" style="width: ${percentage}%;"></div>
+                        </div>
+                    </div>
+                `;
+                resultsDashboard.innerHTML += resultHtml;
+            });
+            resultsDashboard.innerHTML += `<p class="mt-4 text-sm text-center font-medium text-gray-700">Total de Votos en el Ledger: ${total}</p>`;
+        }
+
+        // --- 6. REGISTRO DE AUDITORÍA (AUDIT TRAIL) ---
+        function setupAuditTrail() {
+            // Consulta que obtiene los últimos 5 votos ordenados por tiempo
+            const auditQuery = query(collection(db, COLLECTION_PATH_LEDGER), orderBy("timestamp", "desc"), limit(5));
+            
+            onSnapshot(auditQuery, (snapshot) => {
+                auditTrailList.innerHTML = '';
+                
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const transactionId = doc.id;
+                    const timestamp = data.timestamp ? data.timestamp.toDate() : new Date();
+                    
+                    const rowHtml = `
+                        <tr class="hover:bg-gray-100">
+                            <td class="px-2 py-1 whitespace-nowrap">${dateFormatter.format(timestamp)}</td>
+                            <td class="px-2 py-1 whitespace-nowrap monospace-text text-xs text-gray-600">${transactionId.substring(0, 15)}...</td>
+                        </tr>
+                    `;
+                    auditTrailList.innerHTML += rowHtml;
+                });
+            }, (error) => {
+                console.error("Error al cargar el registro de auditoría:", error);
+            });
+        }
+
+
+        // Iniciar la aplicación al cargar la ventana
+        window.onload = initializeAppAndAuth;
+
+    </script>
+</body>
+</html>
